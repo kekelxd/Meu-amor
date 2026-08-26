@@ -37,7 +37,7 @@
       z-index: -5;
       transform: scale(1.03);
       filter: saturate(1.15) contrast(1.05) brightness(0.72);
-      animation: backgroundBreath 8s ease-in-out infinite alternate;
+      /* Mantido estático para reduzir uso contínuo de GPU. */
     }
 
     .vignette {
@@ -60,9 +60,8 @@
         radial-gradient(circle at 25% 70%, rgba(255, 0, 119, 0.26), transparent 28%),
         radial-gradient(circle at 80% 25%, rgba(255, 83, 184, 0.22), transparent 27%),
         radial-gradient(circle at 50% 50%, rgba(255, 0, 102, 0.12), transparent 40%);
-      filter: blur(28px);
       transition: opacity 1.2s ease;
-      animation: hazeMove 9s ease-in-out infinite alternate;
+      transform: scale(1.04);
     }
 
     body.started .pink-haze {
@@ -125,24 +124,11 @@
       position: relative;
     }
 
-    .neon-text::after {
-      content: attr(data-text);
-      position: absolute;
-      inset: 0;
-      color: transparent;
-      text-shadow:
-        0 0 42px rgba(255, 0, 127, 0.9),
-        0 0 90px rgba(255, 0, 127, 0.7),
-        0 0 150px rgba(255, 0, 127, 0.45);
-      z-index: -1;
-      filter: blur(8px);
-    }
-
     body.started .neon-text {
       opacity: 1;
       transform: scale(1) translateY(0);
       filter: blur(0);
-      animation: neonPulse 1.7s ease-in-out infinite alternate, neonFlicker 7s linear infinite;
+      animation: neonPulse 2.1s ease-in-out infinite alternate, neonFlicker 8s linear infinite;
     }
 
     .neon-line {
@@ -208,23 +194,41 @@
       line-height: 1;
       opacity: 0;
       user-select: none;
-      will-change: transform, opacity, filter;
-      filter:
-        drop-shadow(0 0 5px rgba(255, 209, 235, 0.95))
-        drop-shadow(0 0 var(--glow) rgba(255, 0, 127, 0.9));
+      will-change: transform, opacity;
+      text-shadow: 0 0 7px rgba(255, 0, 127, 0.62);
       animation: heartRise var(--duration) cubic-bezier(.18, .5, .24, 1) forwards;
+      animation-play-state: var(--play-state, running);
     }
 
     .heart.soft {
-      opacity: 0.75;
-      filter: drop-shadow(0 0 12px rgba(255, 0, 127, 0.82));
+      opacity: 0.72;
     }
 
     .heart.hot {
-      filter:
-        drop-shadow(0 0 5px rgba(255, 255, 255, 1))
-        drop-shadow(0 0 14px rgba(255, 73, 180, 1))
-        drop-shadow(0 0 32px rgba(255, 0, 127, 0.95));
+      text-shadow: 0 0 10px rgba(255, 0, 127, 0.78);
+    }
+
+    .chanyeol-particle {
+      --size: 42px;
+      --duration: 6s;
+      --drift: 0px;
+      --spin: 12deg;
+      position: absolute;
+      left: 0;
+      bottom: -12vh;
+      width: var(--size);
+      height: var(--size);
+      object-fit: cover;
+      object-position: center 18%;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 190, 231, 0.8);
+      opacity: 0;
+      user-select: none;
+      pointer-events: none;
+      box-shadow: 0 0 9px rgba(255, 0, 127, 0.55);
+      will-change: transform, opacity;
+      animation: chanyeolRise var(--duration) cubic-bezier(.18, .5, .24, 1) forwards;
+      animation-play-state: var(--play-state, running);
     }
 
     .burst-heart {
@@ -237,10 +241,9 @@
       font-size: clamp(18px, 3vw, 34px);
       line-height: 1;
       opacity: 0;
-      filter:
-        drop-shadow(0 0 6px rgba(255, 255, 255, 0.95))
-        drop-shadow(0 0 18px rgba(255, 0, 127, 1));
+      text-shadow: 0 0 9px rgba(255, 0, 127, 0.72);
       animation: burst 1.35s cubic-bezier(.12, .72, .28, 1) forwards;
+      animation-play-state: var(--play-state, running);
       will-change: transform, opacity;
     }
 
@@ -257,38 +260,10 @@
       animation: flashBeat 1.7s ease-in-out infinite;
     }
 
-    @keyframes backgroundBreath {
-      from { transform: scale(1.03); }
-      to { transform: scale(1.095); }
-    }
-
-    @keyframes hazeMove {
-      from { transform: translate3d(-2%, 1%, 0) scale(1); }
-      to { transform: translate3d(3%, -2%, 0) scale(1.08); }
-    }
-
     @keyframes neonPulse {
-      from {
-        transform: scale(0.985);
-        text-shadow:
-          0 0 3px #fff,
-          0 0 8px #ffb7e5,
-          0 0 16px #ff55b8,
-          0 0 30px #ff1493,
-          0 0 50px #ff007f;
-      }
-      to {
-        transform: scale(1.025);
-        text-shadow:
-          0 0 5px #fff,
-          0 0 12px #ffd0ed,
-          0 0 24px #ff69c2,
-          0 0 46px #ff1493,
-          0 0 82px #ff007f,
-          0 0 128px rgba(255, 0, 127, 0.9);
-      }
+      from { transform: scale(0.992); }
+      to { transform: scale(1.012); }
     }
-
     @keyframes neonFlicker {
       0%, 18%, 20%, 23%, 55%, 57%, 100% { opacity: 1; }
       19%, 22%, 56% { opacity: 0.78; }
@@ -318,6 +293,24 @@
       }
     }
 
+    @keyframes chanyeolRise {
+      0% {
+        transform: translate3d(0, 0, 0) scale(0.55) rotate(-8deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.95;
+      }
+      52% {
+        transform: translate3d(calc(var(--drift) * 0.55), -55vh, 0) scale(1) rotate(var(--spin));
+        opacity: 0.92;
+      }
+      100% {
+        transform: translate3d(var(--drift), -120vh, 0) scale(1.12) rotate(calc(var(--spin) * -1.25));
+        opacity: 0;
+      }
+    }
+
     @keyframes burst {
       0% {
         transform: translate(-50%, -50%) scale(0.2) rotate(0deg);
@@ -339,6 +332,23 @@
       88% { opacity: 0.2; }
     }
 
+    .image-credit {
+      position: fixed;
+      right: 8px;
+      bottom: 6px;
+      z-index: 9;
+      color: rgba(255, 220, 242, 0.42);
+      font-size: 9px;
+      text-decoration: none;
+      opacity: 0;
+      transition: opacity 600ms ease;
+      pointer-events: auto;
+    }
+
+    body.started .image-credit {
+      opacity: 1;
+    }
+
     @media (max-width: 640px) {
       .content {
         padding-inline: 14px;
@@ -353,6 +363,18 @@
         padding: 14px 23px;
         font-size: 0.95rem;
       }
+      .heart.hot {
+        text-shadow: 0 0 6px rgba(255, 0, 127, 0.58);
+      }
+
+      .chanyeol-particle {
+        box-shadow: 0 0 6px rgba(255, 0, 127, 0.45);
+      }
+
+      .pink-haze {
+        opacity: 0.72;
+      }
+
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -387,6 +409,8 @@
 
   <button class="start-button" id="startButton" type="button">▶ Tocar música ❤️</button>
 
+  <a class="image-credit" href="https://commons.wikimedia.org/wiki/File:EXO_Chanyeol.JPG" target="_blank" rel="noopener noreferrer" aria-label="Crédito da imagem de Chanyeol">foto: Jeon Han/Korea.net · CC BY-SA 2.0</a>
+
   <audio id="musica" loop preload="auto">
     <source src="musica.mp3" type="audio/mpeg">
   </audio>
@@ -403,6 +427,7 @@
     let started = false;
 
     const heartSymbols = ['❤️', '💗', '💖', '💕', '💓', '💞'];
+    const chanyeolImage = 'https://upload.wikimedia.org/wikipedia/commons/c/c6/EXO_Chanyeol.JPG';
 
     function random(min, max) {
       return Math.random() * (max - min) + min;
@@ -414,7 +439,6 @@
       const drift = random(-150, 150);
       const duration = random(3.4, 6.2);
       const spin = random(-46, 46);
-      const glow = random(12, 34);
 
       heart.className = 'heart';
       if (extraHot || Math.random() > 0.72) heart.classList.add('hot');
@@ -426,14 +450,34 @@
       heart.style.setProperty('--drift', drift + 'px');
       heart.style.setProperty('--duration', duration + 's');
       heart.style.setProperty('--spin', spin + 'deg');
-      heart.style.setProperty('--glow', glow + 'px');
 
       heartLayer.appendChild(heart);
       setTimeout(() => heart.remove(), (duration + 0.4) * 1000);
     }
 
+    function createChanyeol() {
+      const img = document.createElement('img');
+      const isMobile = window.innerWidth < 650;
+      const size = random(isMobile ? 30 : 34, isMobile ? 41 : 50);
+      const duration = random(5.1, 7.0);
+
+      img.className = 'chanyeol-particle';
+      img.src = chanyeolImage;
+      img.alt = '';
+      img.decoding = 'async';
+      img.draggable = false;
+      img.style.left = random(1, 96) + 'vw';
+      img.style.setProperty('--size', size + 'px');
+      img.style.setProperty('--drift', random(-110, 110) + 'px');
+      img.style.setProperty('--duration', duration + 's');
+      img.style.setProperty('--spin', random(-28, 28) + 'deg');
+
+      heartLayer.appendChild(img);
+      setTimeout(() => img.remove(), (duration + 0.35) * 1000);
+    }
+
     function createBurst() {
-      const amount = window.innerWidth < 650 ? 14 : 24;
+      const amount = window.innerWidth < 650 ? 6 : 10;
 
       for (let i = 0; i < amount; i++) {
         const heart = document.createElement('span');
@@ -453,24 +497,39 @@
     }
 
     function startHeartStorm() {
-      const initialAmount = window.innerWidth < 650 ? 24 : 42;
+      const isMobile = window.innerWidth < 650;
+      const initialAmount = isMobile ? 7 : 12;
+      const spawnEvery = isMobile ? 420 : 300;
 
       for (let i = 0; i < initialAmount; i++) {
-        setTimeout(() => createHeart(i % 4 === 0), i * 32);
+        setTimeout(() => createHeart(i % 5 === 0), i * 85);
       }
+      setTimeout(createChanyeol, 700);
 
       createBurst();
 
+      // Mantém poucos elementos simultâneos. A foto aparece ocasionalmente junto aos corações.
       heartTimer = setInterval(() => {
-        const batch = window.innerWidth < 650 ? 2 : 4;
-        for (let i = 0; i < batch; i++) {
-          setTimeout(() => createHeart(i === 0), i * 55);
-        }
-      }, 185);
+        createHeart(Math.random() > 0.82);
+        if (Math.random() < (isMobile ? 0.13 : 0.17)) createChanyeol();
+      }, spawnEvery);
 
-      burstTimer = setInterval(createBurst, 2800);
+      // Explosões menores e menos frequentes.
+      burstTimer = setInterval(createBurst, isMobile ? 6500 : 5200);
     }
 
+    function setEffectsPaused(paused) {
+      document.documentElement.style.setProperty('--play-state', paused ? 'paused' : 'running');
+
+      if (paused) {
+        clearInterval(heartTimer);
+        clearInterval(burstTimer);
+        heartTimer = null;
+        burstTimer = null;
+      } else if (started && !heartTimer) {
+        startHeartStorm();
+      }
+    }
     async function startExperience() {
       if (started) return;
       started = true;
@@ -491,6 +550,10 @@
 
       startHeartStorm();
     }
+
+    document.addEventListener('visibilitychange', () => {
+      setEffectsPaused(document.hidden);
+    });
 
     button.addEventListener('click', startExperience);
   </script>

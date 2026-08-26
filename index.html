@@ -1,96 +1,498 @@
-<!DOCTYPE html><html lang="pt-BR">
+<!DOCTYPE html>
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Para Você ❤️</title>  <style>
+  <meta name="theme-color" content="#0a0008">
+  <title>Para Você ❤️</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
     body {
+      width: 100%;
+      height: 100%;
       margin: 0;
-      height: 100vh;
-      width: 100vw;
-      background: black;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-direction: column;
+    }
+
+    body {
       overflow: hidden;
+      background: #050004;
+      font-family: Arial, Helvetica, sans-serif;
       position: relative;
+      display: grid;
+      place-items: center;
+      isolation: isolate;
     }
 
-    img {
-      width: 100vw;
-      height: 100vh;
+    .background {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       object-fit: cover;
-      position: absolute;
-      top: 0;
-      left: 0;
-      z-index: 1;
+      z-index: -5;
+      transform: scale(1.03);
+      filter: saturate(1.15) contrast(1.05) brightness(0.72);
+      animation: backgroundBreath 8s ease-in-out infinite alternate;
     }
 
-    button {
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: -4;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at center, rgba(255, 0, 123, 0.03) 0%, rgba(18, 0, 14, 0.32) 55%, rgba(0, 0, 0, 0.82) 100%),
+        linear-gradient(180deg, rgba(0, 0, 0, 0.2), rgba(74, 0, 49, 0.14));
+    }
+
+    .pink-haze {
+      position: fixed;
+      inset: -20%;
+      z-index: -3;
+      pointer-events: none;
+      opacity: 0;
+      background:
+        radial-gradient(circle at 25% 70%, rgba(255, 0, 119, 0.26), transparent 28%),
+        radial-gradient(circle at 80% 25%, rgba(255, 83, 184, 0.22), transparent 27%),
+        radial-gradient(circle at 50% 50%, rgba(255, 0, 102, 0.12), transparent 40%);
+      filter: blur(28px);
+      transition: opacity 1.2s ease;
+      animation: hazeMove 9s ease-in-out infinite alternate;
+    }
+
+    body.started .pink-haze {
+      opacity: 1;
+    }
+
+    .heart-layer,
+    .burst-layer {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .heart-layer {
+      z-index: 2;
+    }
+
+    .burst-layer {
+      z-index: 5;
+    }
+
+    .content {
       position: relative;
-      z-index: 3;
-      padding: 14px 24px;
-      font-size: 16px;
-      border: none;
-      border-radius: 25px;
-      background: #ff4d6d;
-      color: white;
+      z-index: 4;
+      width: min(92vw, 1100px);
+      min-height: 220px;
+      padding: 28px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .neon-text {
+      margin: 0;
+      max-width: 100%;
+      color: #ffc3ea;
+      font-family: "Trebuchet MS", Arial, Helvetica, sans-serif;
+      font-size: clamp(2.1rem, 7vw, 6rem);
+      font-weight: 900;
+      line-height: 0.98;
+      letter-spacing: 0.035em;
+      text-transform: lowercase;
+      opacity: 0;
+      transform: scale(0.78) translateY(14px);
+      filter: blur(3px);
+      transition:
+        opacity 850ms ease,
+        transform 900ms cubic-bezier(.2, .8, .2, 1),
+        filter 850ms ease;
+      text-shadow:
+        0 0 4px #fff,
+        0 0 9px #ffb7e5,
+        0 0 18px #ff55b8,
+        0 0 32px #ff1493,
+        0 0 58px #ff007f,
+        0 0 92px rgba(255, 0, 127, 0.95);
+      position: relative;
+    }
+
+    .neon-text::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      color: transparent;
+      text-shadow:
+        0 0 42px rgba(255, 0, 127, 0.9),
+        0 0 90px rgba(255, 0, 127, 0.7),
+        0 0 150px rgba(255, 0, 127, 0.45);
+      z-index: -1;
+      filter: blur(8px);
+    }
+
+    body.started .neon-text {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      filter: blur(0);
+      animation: neonPulse 1.7s ease-in-out infinite alternate, neonFlicker 7s linear infinite;
+    }
+
+    .neon-line {
+      width: 0;
+      height: 3px;
+      margin-top: 18px;
+      border-radius: 999px;
+      opacity: 0;
+      background: linear-gradient(90deg, transparent, #ff2ca7, #ffe0f4, #ff2ca7, transparent);
+      box-shadow: 0 0 12px #ff2ca7, 0 0 30px rgba(255, 44, 167, 0.9);
+      transition: width 950ms 350ms ease, opacity 500ms 300ms ease;
+    }
+
+    body.started .neon-line {
+      width: min(78vw, 760px);
+      opacity: 1;
+    }
+
+    .start-button {
+      position: relative;
+      z-index: 8;
+      border: 1px solid rgba(255, 221, 243, 0.65);
+      border-radius: 999px;
+      padding: 15px 28px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #fff;
+      background: rgba(255, 0, 127, 0.83);
       cursor: pointer;
-      box-shadow: 0 0 15px rgba(255, 77, 109, 0.6);
+      backdrop-filter: blur(10px);
+      box-shadow:
+        0 0 12px rgba(255, 255, 255, 0.55),
+        0 0 28px rgba(255, 0, 127, 0.82),
+        0 0 60px rgba(255, 0, 127, 0.42);
+      transition: transform 200ms ease, box-shadow 200ms ease, opacity 450ms ease;
+      animation: buttonPulse 1.6s ease-in-out infinite alternate;
+    }
+
+    .start-button:hover {
+      transform: scale(1.06);
+      box-shadow:
+        0 0 16px rgba(255, 255, 255, 0.76),
+        0 0 36px rgba(255, 0, 127, 1),
+        0 0 78px rgba(255, 0, 127, 0.65);
+    }
+
+    .start-button.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.82);
     }
 
     .heart {
+      --size: 32px;
+      --duration: 5s;
+      --drift: 0px;
+      --spin: 18deg;
+      --glow: 18px;
       position: absolute;
-      color: #ff4d6d;
-      font-size: 20px;
-      animation: float 6s linear infinite;
-      z-index: 2;
-      opacity: 0.8;
+      left: 0;
+      bottom: -14vh;
+      font-size: var(--size);
+      line-height: 1;
+      opacity: 0;
+      user-select: none;
+      will-change: transform, opacity, filter;
+      filter:
+        drop-shadow(0 0 5px rgba(255, 209, 235, 0.95))
+        drop-shadow(0 0 var(--glow) rgba(255, 0, 127, 0.9));
+      animation: heartRise var(--duration) cubic-bezier(.18, .5, .24, 1) forwards;
     }
 
-    @keyframes float {
+    .heart.soft {
+      opacity: 0.75;
+      filter: drop-shadow(0 0 12px rgba(255, 0, 127, 0.82));
+    }
+
+    .heart.hot {
+      filter:
+        drop-shadow(0 0 5px rgba(255, 255, 255, 1))
+        drop-shadow(0 0 14px rgba(255, 73, 180, 1))
+        drop-shadow(0 0 32px rgba(255, 0, 127, 0.95));
+    }
+
+    .burst-heart {
+      --tx: 0px;
+      --ty: 0px;
+      --r: 0deg;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      font-size: clamp(18px, 3vw, 34px);
+      line-height: 1;
+      opacity: 0;
+      filter:
+        drop-shadow(0 0 6px rgba(255, 255, 255, 0.95))
+        drop-shadow(0 0 18px rgba(255, 0, 127, 1));
+      animation: burst 1.35s cubic-bezier(.12, .72, .28, 1) forwards;
+      will-change: transform, opacity;
+    }
+
+    .flash {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at center, rgba(255, 176, 223, 0.32), rgba(255, 0, 127, 0.08) 36%, transparent 70%);
+    }
+
+    body.started .flash {
+      animation: flashBeat 1.7s ease-in-out infinite;
+    }
+
+    @keyframes backgroundBreath {
+      from { transform: scale(1.03); }
+      to { transform: scale(1.095); }
+    }
+
+    @keyframes hazeMove {
+      from { transform: translate3d(-2%, 1%, 0) scale(1); }
+      to { transform: translate3d(3%, -2%, 0) scale(1.08); }
+    }
+
+    @keyframes neonPulse {
+      from {
+        transform: scale(0.985);
+        text-shadow:
+          0 0 3px #fff,
+          0 0 8px #ffb7e5,
+          0 0 16px #ff55b8,
+          0 0 30px #ff1493,
+          0 0 50px #ff007f;
+      }
+      to {
+        transform: scale(1.025);
+        text-shadow:
+          0 0 5px #fff,
+          0 0 12px #ffd0ed,
+          0 0 24px #ff69c2,
+          0 0 46px #ff1493,
+          0 0 82px #ff007f,
+          0 0 128px rgba(255, 0, 127, 0.9);
+      }
+    }
+
+    @keyframes neonFlicker {
+      0%, 18%, 20%, 23%, 55%, 57%, 100% { opacity: 1; }
+      19%, 22%, 56% { opacity: 0.78; }
+      19.6%, 22.6% { opacity: 0.42; }
+    }
+
+    @keyframes buttonPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.035); }
+    }
+
+    @keyframes heartRise {
       0% {
-        transform: translateY(0) scale(1);
+        transform: translate3d(0, 0, 0) scale(0.45) rotate(-12deg);
+        opacity: 0;
+      }
+      10% {
         opacity: 1;
       }
+      48% {
+        transform: translate3d(calc(var(--drift) * 0.6), -52vh, 0) scale(1.18) rotate(var(--spin));
+        opacity: 0.95;
+      }
       100% {
-        transform: translateY(-100vh) scale(1.5);
+        transform: translate3d(var(--drift), -122vh, 0) scale(1.65) rotate(calc(var(--spin) * -1.6));
         opacity: 0;
       }
     }
-  </style></head>
-<body>  <img src="foto.jpg" alt="Nossa foto"><button onclick="tocarMusica()">▶️ Tocar música ❤️</button>
 
-  <audio id="musica" loop>
-    <source src="musica.mp3" type="audio/mpeg">
-  </audio>  <script>
-    function tocarMusica() {
-      const audio = document.getElementById('musica');
-      audio.play();
+    @keyframes burst {
+      0% {
+        transform: translate(-50%, -50%) scale(0.2) rotate(0deg);
+        opacity: 0;
+      }
+      14% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.5) rotate(var(--r));
+        opacity: 0;
+      }
+    }
 
-      // Tela cheia
-      if (document.documentElement.requestFullscreen) {
-        document.documentElement.requestFullscreen();
+    @keyframes flashBeat {
+      0%, 68%, 100% { opacity: 0; }
+      76% { opacity: 0.28; }
+      82% { opacity: 0.05; }
+      88% { opacity: 0.2; }
+    }
+
+    @media (max-width: 640px) {
+      .content {
+        padding-inline: 14px;
       }
 
-      // Esconde botão
-      document.querySelector('button').style.display = 'none';
+      .neon-text {
+        font-size: clamp(2rem, 11vw, 3.7rem);
+        letter-spacing: 0.015em;
+      }
 
-      // Começa corações
-      setInterval(criarCoracao, 400);
+      .start-button {
+        padding: 14px 23px;
+        font-size: 0.95rem;
+      }
     }
 
-    function criarCoracao() {
-      const heart = document.createElement('div');
-      heart.classList.add('heart');
-      heart.innerHTML = '❤️';
-      heart.style.left = Math.random() * 100 + 'vw';
-      heart.style.fontSize = (16 + Math.random() * 24) + 'px';
-      document.body.appendChild(heart);
+    @media (prefers-reduced-motion: reduce) {
+      .background,
+      .pink-haze,
+      .neon-text,
+      .flash,
+      .start-button {
+        animation-duration: 10s !important;
+      }
 
-      setTimeout(() => {
-        heart.remove();
-      }, 6000);
+      .heart {
+        --duration: 8s;
+      }
     }
-  </script></body>
+  </style>
+</head>
+
+<body>
+  <img class="background" src="foto.jpg" alt="Nossa foto">
+  <div class="vignette"></div>
+  <div class="pink-haze"></div>
+  <div class="flash"></div>
+
+  <div class="heart-layer" id="heartLayer"></div>
+  <div class="burst-layer" id="burstLayer"></div>
+
+  <main class="content">
+    <h1 class="neon-text" data-text="vai se fude lawfey">vai se fude lawfey</h1>
+    <div class="neon-line" aria-hidden="true"></div>
+  </main>
+
+  <button class="start-button" id="startButton" type="button">▶ Tocar música ❤️</button>
+
+  <audio id="musica" loop preload="auto">
+    <source src="musica.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const body = document.body;
+    const button = document.getElementById('startButton');
+    const audio = document.getElementById('musica');
+    const heartLayer = document.getElementById('heartLayer');
+    const burstLayer = document.getElementById('burstLayer');
+
+    let heartTimer = null;
+    let burstTimer = null;
+    let started = false;
+
+    const heartSymbols = ['❤️', '💗', '💖', '💕', '💓', '💞'];
+
+    function random(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function createHeart(extraHot = false) {
+      const heart = document.createElement('span');
+      const size = random(19, 58);
+      const drift = random(-150, 150);
+      const duration = random(3.4, 6.2);
+      const spin = random(-46, 46);
+      const glow = random(12, 34);
+
+      heart.className = 'heart';
+      if (extraHot || Math.random() > 0.72) heart.classList.add('hot');
+      if (Math.random() > 0.74) heart.classList.add('soft');
+
+      heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+      heart.style.left = random(-3, 99) + 'vw';
+      heart.style.setProperty('--size', size + 'px');
+      heart.style.setProperty('--drift', drift + 'px');
+      heart.style.setProperty('--duration', duration + 's');
+      heart.style.setProperty('--spin', spin + 'deg');
+      heart.style.setProperty('--glow', glow + 'px');
+
+      heartLayer.appendChild(heart);
+      setTimeout(() => heart.remove(), (duration + 0.4) * 1000);
+    }
+
+    function createBurst() {
+      const amount = window.innerWidth < 650 ? 14 : 24;
+
+      for (let i = 0; i < amount; i++) {
+        const heart = document.createElement('span');
+        const angle = (Math.PI * 2 * i) / amount + random(-0.2, 0.2);
+        const distance = random(110, window.innerWidth < 650 ? 260 : 430);
+
+        heart.className = 'burst-heart';
+        heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+        heart.style.setProperty('--tx', Math.cos(angle) * distance + 'px');
+        heart.style.setProperty('--ty', Math.sin(angle) * distance + 'px');
+        heart.style.setProperty('--r', random(-160, 160) + 'deg');
+        heart.style.animationDelay = random(0, 0.12) + 's';
+
+        burstLayer.appendChild(heart);
+        setTimeout(() => heart.remove(), 1700);
+      }
+    }
+
+    function startHeartStorm() {
+      const initialAmount = window.innerWidth < 650 ? 24 : 42;
+
+      for (let i = 0; i < initialAmount; i++) {
+        setTimeout(() => createHeart(i % 4 === 0), i * 32);
+      }
+
+      createBurst();
+
+      heartTimer = setInterval(() => {
+        const batch = window.innerWidth < 650 ? 2 : 4;
+        for (let i = 0; i < batch; i++) {
+          setTimeout(() => createHeart(i === 0), i * 55);
+        }
+      }, 185);
+
+      burstTimer = setInterval(createBurst, 2800);
+    }
+
+    async function startExperience() {
+      if (started) return;
+      started = true;
+
+      body.classList.add('started');
+      button.classList.add('hidden');
+      setTimeout(() => button.remove(), 500);
+
+      try {
+        await audio.play();
+      } catch (error) {
+        console.warn('O navegador bloqueou o início automático do áudio.', error);
+      }
+
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+
+      startHeartStorm();
+    }
+
+    button.addEventListener('click', startExperience);
+  </script>
+</body>
 </html>
